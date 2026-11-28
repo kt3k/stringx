@@ -80,3 +80,29 @@ Deno.test("children are escaped", () => {
     "<div><div>&lt;script&gt;alert(1)&lt;/script&gt;</div></div>",
   )
 })
+
+Deno.test("zero is rendered as a child", () => {
+  assertEquals(<p>{0}</p>, "<p>0</p>")
+  assertEquals(<p>x{0}</p>, "<p>x0</p>")
+})
+
+Deno.test("booleans, null, and undefined children are omitted", () => {
+  assertEquals(<p>x{false}{null}{undefined}</p>, "<p>x</p>")
+  assertEquals(<p>{true}</p>, "<p></p>")
+})
+
+Deno.test("nested child arrays are flattened", () => {
+  // deno-lint-ignore jsx-key
+  const items = ["a", "b"].map((i) => <li>{i}</li>)
+  assertEquals(
+    <ul>
+      <li>head</li>
+      {items}
+    </ul>,
+    "<ul><li>head</li><li>a</li><li>b</li></ul>",
+  )
+  assertEquals(
+    <ul>{items}</ul>,
+    "<ul><li>a</li><li>b</li></ul>",
+  )
+})
