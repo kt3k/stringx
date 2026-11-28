@@ -47,6 +47,19 @@ function markRendered(text: string) {
   }
 }
 
+function renderChildren(children: unknown): string {
+  if (children == null || typeof children === "boolean") {
+    return ""
+  }
+  if (Array.isArray(children)) {
+    return children.map(renderChildren).join("")
+  }
+  if (rendered.has(children)) {
+    return children as string
+  }
+  return escape(children)
+}
+
 /** jsx factory */
 export function jsx(
   type: string | ((props: Props) => string),
@@ -57,21 +70,14 @@ export function jsx(
     markRendered(text)
     return text
   }
-  let { children, ...rest } = props
-  if (Array.isArray(children)) {
-    children = children.map((child) =>
-      rendered.has(child) ? child : escape(child)
-    ).join("")
-  } else if (children && !rendered.has(children)) {
-    children = escape(children)
-  }
+  const { children, ...rest } = props
   const attrs = Object.entries(rest).map(
     ([k, v]) =>
       typeof v === "boolean" ? (v ? " " + k : "") : ` ${k}="${escape(v)}"`,
   ).join("")
   const text = voidElements.has(type)
     ? `<${type}${attrs} />`
-    : `<${type}${attrs}>${children ? children : ""}</${type}>`
+    : `<${type}${attrs}>${renderChildren(children)}</${type}>`
   markRendered(text)
   return text
 }
@@ -80,7 +86,7 @@ export { jsx as jsxs }
 
 /** Fragment factory */
 export function Fragment({ children }: { children: string }): string {
-  return Array.isArray(children) ? children.join("") : children
+  return renderChildren(children)
 }
 
 export declare namespace JSX {
