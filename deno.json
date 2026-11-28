@@ -1,6 +1,6 @@
 {
   "name": "@kt3k/stringx",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "exports": {
     ".": "./index.ts",
     "./jsx-runtime": "./jsx_runtime.ts"
